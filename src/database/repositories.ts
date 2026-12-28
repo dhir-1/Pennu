@@ -127,6 +127,14 @@ const mapSettings = (r: any): AppSettings => ({
   hasSeenIntro: Boolean(r.has_seen_intro),
   notificationsPrompted: Boolean(r.notifications_prompted),
   reducedMotion: Boolean(r.reduced_motion),
+  profileName: r.profile_name ?? '',
+  profileBio: r.profile_bio ?? '',
+  profileAvatar:
+    r.profile_avatar === 'mint' || r.profile_avatar === 'blue' || r.profile_avatar === 'orange'
+      ? r.profile_avatar
+      : 'classic',
+  dailyQuotesEnabled: r.daily_quotes_enabled === undefined ? true : Boolean(r.daily_quotes_enabled),
+  festivalThemeEnabled: r.festival_theme_enabled === undefined ? true : Boolean(r.festival_theme_enabled),
   updatedAt: r.updated_at,
 });
 
@@ -649,6 +657,11 @@ export async function getAppSettings(): Promise<AppSettings> {
     hasSeenIntro: false,
     notificationsPrompted: false,
     reducedMotion: false,
+    profileName: '',
+    profileBio: '',
+    profileAvatar: 'classic',
+    dailyQuotesEnabled: true,
+    festivalThemeEnabled: true,
     updatedAt: nowIso(),
   };
 }
@@ -660,7 +673,8 @@ export async function updateAppSettings(input: Partial<Omit<AppSettings, 'update
   await db.runAsync(
     `UPDATE app_settings
      SET currency_code = ?, currency_symbol = ?, theme_mode = ?, has_seen_intro = ?,
-         notifications_prompted = ?, reduced_motion = ?, updated_at = ?
+         notifications_prompted = ?, reduced_motion = ?, profile_name = ?, profile_bio = ?,
+         profile_avatar = ?, daily_quotes_enabled = ?, festival_theme_enabled = ?, updated_at = ?
      WHERE id = 1;`,
     [
       next.currencyCode,
@@ -669,6 +683,11 @@ export async function updateAppSettings(input: Partial<Omit<AppSettings, 'update
       next.hasSeenIntro ? 1 : 0,
       next.notificationsPrompted ? 1 : 0,
       next.reducedMotion ? 1 : 0,
+      next.profileName,
+      next.profileBio,
+      next.profileAvatar,
+      next.dailyQuotesEnabled ? 1 : 0,
+      next.festivalThemeEnabled ? 1 : 0,
       next.updatedAt,
     ]
   );
@@ -808,8 +827,22 @@ export async function restoreAllDataPayload(payload: BackupPayload): Promise<voi
     await db.runAsync(
       `UPDATE app_settings
        SET currency_code = ?, currency_symbol = ?, theme_mode = ?, has_seen_intro = ?,
-           notifications_prompted = ?, reduced_motion = ?, updated_at = ? WHERE id = 1;`,
-      [s.currencyCode, s.currencySymbol, s.themeMode, s.hasSeenIntro ? 1 : 0, s.notificationsPrompted ? 1 : 0, s.reducedMotion ? 1 : 0, now]
+           notifications_prompted = ?, reduced_motion = ?, profile_name = ?, profile_bio = ?,
+           profile_avatar = ?, daily_quotes_enabled = ?, festival_theme_enabled = ?, updated_at = ? WHERE id = 1;`,
+      [
+        s.currencyCode,
+        s.currencySymbol,
+        s.themeMode,
+        s.hasSeenIntro ? 1 : 0,
+        s.notificationsPrompted ? 1 : 0,
+        s.reducedMotion ? 1 : 0,
+        s.profileName ?? '',
+        s.profileBio ?? '',
+        s.profileAvatar ?? 'classic',
+        s.dailyQuotesEnabled === undefined ? 1 : s.dailyQuotesEnabled ? 1 : 0,
+        s.festivalThemeEnabled === undefined ? 1 : s.festivalThemeEnabled ? 1 : 0,
+        now,
+      ]
     );
   });
 }

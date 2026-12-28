@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,7 +7,9 @@ import * as Haptics from 'expo-haptics';
 import { useAppData } from '../../context/AppDataContext';
 import { useTheme } from '../../theme/ThemeContext';
 import { BORDER, RADIUS } from '../../theme/tokens';
-import { AnimatedSection, NeoCard, ScreenHeader } from '../../components/NeoUI';
+import { AnimatedSection, BadgePill, NeoCard, ScreenHeader } from '../../components/NeoUI';
+
+const PROFILE_PIC = require('../../../assets/pennu-profile-pic.png');
 
 interface MenuItem {
   title: string;
@@ -22,7 +24,16 @@ export default function MoreScreen() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { goals, notes, recurringExpenses, categories, budget } = useAppData();
+  const { goals, notes, recurringExpenses, categories, budget, settings } = useAppData();
+
+  const avatarTint =
+    settings.profileAvatar === 'mint'
+      ? theme.mint
+      : settings.profileAvatar === 'blue'
+        ? theme.blue
+        : settings.profileAvatar === 'orange'
+          ? theme.orange
+          : theme.yellow;
 
   const items: MenuItem[] = [
     {
@@ -91,10 +102,37 @@ export default function MoreScreen() {
       }}
       showsVerticalScrollIndicator={false}
     >
-      <ScreenHeader title="More" subtitle="Tools, insights, and local backup" />
+      <ScreenHeader title="More" subtitle="Profile, tools, and local backup" />
+
+      <AnimatedSection index={0}>
+        <Pressable
+          onPress={() => {
+            Haptics.selectionAsync().catch(() => {});
+            router.push('/profile');
+          }}
+        >
+          <NeoCard accentColor={avatarTint} shadowOffset={3}>
+            <View style={styles.row}>
+              <View style={[styles.avatarBox, { backgroundColor: avatarTint, borderColor: theme.border }]}>
+                <Image source={PROFILE_PIC} style={styles.avatarImg} resizeMode="cover" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.profileName, { color: theme.ink }]} numberOfLines={1}>
+                  {settings.profileName || 'My profile'}
+                </Text>
+                <Text style={[styles.sub, { color: theme.muted }]} numberOfLines={1}>
+                  {settings.profileBio || 'Edit name, bio & stats'}
+                </Text>
+              </View>
+              <BadgePill label="Local" color={theme.mint} />
+              <Ionicons name="chevron-forward" size={18} color={theme.muted} />
+            </View>
+          </NeoCard>
+        </Pressable>
+      </AnimatedSection>
 
       {items.map((item, idx) => (
-        <AnimatedSection key={item.route} index={idx}>
+        <AnimatedSection key={item.route} index={idx + 1}>
           <Pressable
             onPress={() => {
               Haptics.selectionAsync().catch(() => {});
@@ -140,6 +178,23 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.control,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  avatarBox: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    borderWidth: BORDER.width,
+    overflow: 'hidden',
+    padding: 1,
+  },
+  avatarImg: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 21,
+  },
+  profileName: {
+    fontSize: 16,
+    fontWeight: '900',
   },
   title: {
     fontSize: 14.5,

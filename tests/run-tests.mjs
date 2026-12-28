@@ -12,6 +12,8 @@ const FILES = [
   'src/utils/currency.ts',
   'src/utils/dates.ts',
   'src/utils/calculations.ts',
+  'src/theme/colors.ts',
+  'src/theme/festivals.ts',
   'tests/core.test.ts',
 ];
 

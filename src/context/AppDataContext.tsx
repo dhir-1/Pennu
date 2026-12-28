@@ -49,6 +49,7 @@ import { useMascot } from '../features/mascot/MascotContext';
 import {
   cancelEventNotifications,
   reconcileAllNotifications,
+  scheduleDailyQuotes,
   scheduleEventNotifications,
 } from '../services/notifications';
 import { applyBackupRestore } from '../services/backup';
@@ -126,6 +127,11 @@ const DEFAULT_SETTINGS: AppSettings = {
   hasSeenIntro: false,
   notificationsPrompted: false,
   reducedMotion: false,
+  profileName: '',
+  profileBio: '',
+  profileAvatar: 'classic',
+  dailyQuotesEnabled: true,
+  festivalThemeEnabled: true,
   updatedAt: new Date().toISOString(),
 };
 
@@ -496,6 +502,9 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const saveSettings = useCallback(async (input: Partial<Omit<AppSettings, 'updatedAt'>>) => {
     const next = await updateAppSettings(input);
     setSettings(next);
+    if ('dailyQuotesEnabled' in input || 'profileName' in input) {
+      scheduleDailyQuotes(next.dailyQuotesEnabled, next.profileName).catch(() => {});
+    }
   }, []);
 
   const restoreBackup = useCallback(

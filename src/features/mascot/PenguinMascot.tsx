@@ -12,7 +12,6 @@ import * as Haptics from 'expo-haptics';
 import { useMascot } from './MascotContext';
 import {
   MASCOT_FRAMES_PER_ROW,
-  MASCOT_ROWS,
   MASCOT_STATES,
   pickRandomTapReaction,
   type MascotStateId,
@@ -20,8 +19,23 @@ import {
 import { useTheme } from '../../theme/ThemeContext';
 import { BORDER, RADIUS } from '../../theme/tokens';
 
-// 3x nearest-neighbor upscaled sprite atlas (2592 x 1188, 11 states x 24 frames, 108x108 px cells)
-const PENGUIN_ATLAS = require('../../../assets/mascot/pennu-penguin-atlas.png');
+// Razor-sharp 6x nearest-neighbor per-state sheets (24 frames arranged 6x4, 216x216 px cells = 1:1 on 3x / 480dpi Android!).
+// Each state PNG is 1296x864 px (well under GPU texture limits, ~11 KB each) — zero bilinear blur!
+const STATE_COLS = 6;
+const STATE_ROWS = 4;
+const STATE_SHEETS: Record<MascotStateId, ReturnType<typeof require>> = {
+  idle: require('../../../assets/mascot/states/idle.png'),
+  greeting: require('../../../assets/mascot/states/greeting.png'),
+  saved: require('../../../assets/mascot/states/saved.png'),
+  income: require('../../../assets/mascot/states/income.png'),
+  happy: require('../../../assets/mascot/states/happy.png'),
+  thoughtful: require('../../../assets/mascot/states/thoughtful.png'),
+  concerned: require('../../../assets/mascot/states/concerned.png'),
+  celebrate: require('../../../assets/mascot/states/celebrate.png'),
+  reminder: require('../../../assets/mascot/states/reminder.png'),
+  thinking: require('../../../assets/mascot/states/thinking.png'),
+  confused: require('../../../assets/mascot/states/confused.png'),
+};
 
 interface PenguinMascotProps {
   size?: number;
@@ -40,6 +54,7 @@ export function PenguinMascot({
   const { reaction, trigger } = useMascot();
   const [frameIdx, setFrameIdx] = useState(0);
   const [osReduced, setOsReduced] = useState(false);
+  const [visibleMsg, setVisibleMsg] = useState('');
 
   const bubbleOpacity = useSharedValue(0);
   const bubbleY = useSharedValue(6);
@@ -86,14 +101,17 @@ export function PenguinMascot({
     return () => clearInterval(timer);
   }, [reaction.state, reaction.nonce, reduceMotion, meta.durationMs, meta.oneShot]);
 
-  // Smooth speech bubble enter / exit
+  // Smooth speech bubble enter / exit (preserve last text while fading out so it never shows an empty box)
   useEffect(() => {
     if (showBubble && reaction.message) {
+      setVisibleMsg(reaction.message);
       bubbleOpacity.value = withTiming(1, { duration: 180, easing: Easing.out(Easing.quad) });
       bubbleY.value = withSpring(0, { damping: 18, stiffness: 280 });
     } else {
       bubbleOpacity.value = withTiming(0, { duration: 180 });
       bubbleY.value = withTiming(5, { duration: 180 });
+      const clearTimer = setTimeout(() => setVisibleMsg(''), 200);
+      return () => clearTimeout(clearTimer);
     }
   }, [reaction.message, reaction.nonce, showBubble, bubbleOpacity, bubbleY]);
 
@@ -160,12 +178,14 @@ export function PenguinMascot({
     }
   };
 
-  const sheetW = MASCOT_FRAMES_PER_ROW * size;
-  const sheetH = MASCOT_ROWS * size;
+  const sheetW = STATE_COLS * size;
+  const sheetH = STATE_ROWS * size;
+  const col = frameIdx % STATE_COLS;
+  const row = Math.floor(frameIdx / STATE_COLS);
 
   return (
     <View style={styles.anchor} pointerEvents="box-none">
-      {showBubble && (
+      {showBubble && visibleMsg ? (
         <Animated.View
           pointerEvents="none"
           style={[
@@ -174,28 +194,30 @@ export function PenguinMascot({
             bubbleStyle,
           ]}
         >
-          <View
-            style={[
-              styles.bubbleShadow,
-              { backgroundColor: theme.shadow, borderRadius: RADIUS.badge },
-            ]}
-          />
-          <View
-            style={[
-              styles.bubble,
-              {
-                backgroundColor: theme.surface,
-                borderColor: theme.border,
-                borderRadius: RADIUS.badge,
-              },
-            ]}
-          >
-            <Text style={[styles.bubbleText, { color: theme.ink }]} numberOfLines={2}>
-              {reaction.message || ' '}
-            </Text>
+          <View style={styles.bubbleInnerWrap}>
+            <View
+              style={[
+                styles.bubbleShadow,
+                { backgroundColor: theme.shadow, borderRadius: RADIUS.badge },
+              ]}
+            />
+            <View
+              style={[
+                styles.bubble,
+                {
+                  backgroundColor: theme.surface,
+                  borderColor: theme.border,
+                  borderRadius: RADIUS.badge,
+                },
+              ]}
+            >
+              <Text style={[styles.bubbleText, { color: theme.ink }]} numberOfLines={2}>
+                {visibleMsg}
+              </Text>
+            </View>
           </View>
         </Animated.View>
-      )}
+      ) : null}
 
       <Pressable
         onPress={handleTap}
@@ -205,8 +227,9 @@ export function PenguinMascot({
       >
         <Animated.View style={[{ width: size, height: size, overflow: 'hidden' }, pressStyle]}>
           <Image
-            source={PENGUIN_ATLAS}
+            source={STATE_SHEETS[reaction.state]}
             resizeMode="stretch"
+            resizeMethod="scale"
             fadeDuration={0}
             style={{
               width: sheetW,
@@ -215,8 +238,8 @@ export function PenguinMascot({
               left: 0,
               top: 0,
               transform: [
-                { translateX: -frameIdx * size },
-                { translateY: -meta.row * size },
+                { translateX: -col * size },
+                { translateY: -row * size },
               ],
             }}
           />
@@ -235,8 +258,13 @@ const styles = StyleSheet.create({
   bubbleWrap: {
     position: 'absolute',
     top: 12,
-    maxWidth: 196,
+    width: 210,
+    alignItems: 'flex-end',
     zIndex: 10,
+  },
+  bubbleInnerWrap: {
+    position: 'relative',
+    maxWidth: 210,
   },
   bubbleShadow: {
     position: 'absolute',
@@ -247,8 +275,8 @@ const styles = StyleSheet.create({
   },
   bubble: {
     borderWidth: BORDER.width,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
   },
   bubbleText: {
     fontSize: 11.5,

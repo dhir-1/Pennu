@@ -124,6 +124,8 @@ export interface CurrencyOption {
   locale: string;
 }
 
+export type ProfileAvatarId = 'classic' | 'mint' | 'blue' | 'orange';
+
 export interface AppSettings {
   currencyCode: string;
   currencySymbol: string;
@@ -131,6 +133,11 @@ export interface AppSettings {
   hasSeenIntro: boolean;
   notificationsPrompted: boolean;
   reducedMotion: boolean;
+  profileName: string;
+  profileBio: string;
+  profileAvatar: ProfileAvatarId;
+  dailyQuotesEnabled: boolean;
+  festivalThemeEnabled: boolean;
   updatedAt: string;
 }
 

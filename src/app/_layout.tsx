@@ -38,7 +38,7 @@ function AppShell() {
   }, [router]);
 
   return (
-    <ThemeProvider mode={settings.themeMode}>
+    <ThemeProvider mode={settings.themeMode} festivalEnabled={settings.festivalThemeEnabled}>
       <ThemedNavigator toast={toast} showSplash={showSplash} onSplashDone={() => setShowSplash(false)} />
     </ThemeProvider>
   );
@@ -72,6 +72,7 @@ function ThemedNavigator({
         <Stack.Screen name="notes" />
         <Stack.Screen name="recurring" />
         <Stack.Screen name="categories" />
+        <Stack.Screen name="profile" />
         <Stack.Screen name="settings" />
         <Stack.Screen name="transaction-editor" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="event-editor" options={{ animation: 'slide_from_bottom' }} />

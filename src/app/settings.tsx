@@ -5,17 +5,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppData } from '../context/AppDataContext';
 import { useTheme } from '../theme/ThemeContext';
+import { formatShortFestivalDate } from '../theme/festivals';
 import { BORDER, RADIUS } from '../theme/tokens';
 import { AnimatedSection, BadgePill, NeoButton, NeoCard, ScreenHeader } from '../components/NeoUI';
 import { ConfirmDialog } from '../components/Overlays';
 import { CURRENCIES } from '../utils/currency';
-import { getNotificationPermissionStatus, requestNotificationPermission } from '../services/notifications';
+import { getNotificationPermissionStatus, requestNotificationPermission, sendTestNotification } from '../services/notifications';
 import { exportBackupJSON, exportTransactionsCSV, pickAndValidateBackupFile } from '../services/backup';
 import { checkForAppUpdate, getCurrentAppVersion, openUpdateDownload, type UpdateCheckResult } from '../services/updater';
 import type { BackupPayload } from '../types/models';
 
 export default function SettingsScreen() {
-  const { theme } = useTheme();
+  const { theme, activeFestival, todayFestival, nextFestival } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { settings, transactions, events, goals, notes, saveSettings, restoreBackup, showToast } = useAppData();
@@ -97,6 +98,34 @@ export default function SettingsScreen() {
             </View>
             <View style={[styles.divider, { backgroundColor: theme.bgDot }]} />
             <View style={styles.switchRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.label, { color: theme.ink }]}>
+                  {todayFestival ? `${todayFestival.emoji} ${todayFestival.name} & festival themes` : 'Festival themes (auto)'}
+                </Text>
+                <Text style={[styles.sub, { color: theme.muted }]}>
+                  {activeFestival
+                    ? `${activeFestival.name} ends ${formatShortFestivalDate(activeFestival.endDate)} · Next: ${nextFestival.emoji} ${nextFestival.name} (${formatShortFestivalDate(nextFestival.startDate)})`
+                    : todayFestival
+                      ? `${todayFestival.name} theme paused · Next: ${nextFestival.emoji} ${nextFestival.name} (${formatShortFestivalDate(nextFestival.startDate)})`
+                      : `Auto-switches on festivals · Next: ${nextFestival.emoji} ${nextFestival.name} (${formatShortFestivalDate(nextFestival.startDate)})`}
+                </Text>
+              </View>
+              <Switch
+                value={settings.festivalThemeEnabled}
+                onValueChange={(v) => {
+                  saveSettings({ festivalThemeEnabled: v });
+                  if (v && todayFestival) {
+                    showToast(`${todayFestival.emoji} ${todayFestival.name} theme turned on!`, 'success');
+                  } else if (!v) {
+                    showToast('Switched to classic Pennu theme', 'info');
+                  }
+                }}
+                trackColor={{ false: theme.surface2, true: theme.orange }}
+                thumbColor={theme.ink}
+              />
+            </View>
+            <View style={[styles.divider, { backgroundColor: theme.bgDot }]} />
+            <View style={styles.switchRow}>
               <View>
                 <Text style={[styles.label, { color: theme.ink }]}>Reduce mascot motion</Text>
                 <Text style={[styles.sub, { color: theme.muted }]}>Keep penguin calm and minimal</Text>
@@ -141,6 +170,13 @@ export default function SettingsScreen() {
           <NeoCard headerLeft="Manage">
             <View style={{ gap: 8 }}>
               <NeoButton
+                label="My profile"
+                icon="person-outline"
+                variant="yellow"
+                compact
+                onPress={() => router.push('/profile')}
+              />
+              <NeoButton
                 label="Spending limits & week start"
                 icon="speedometer-outline"
                 compact
@@ -169,26 +205,73 @@ export default function SettingsScreen() {
             <Text style={[styles.sub, { color: theme.muted, marginTop: 6, marginBottom: 10 }]}>
               Reminders are scheduled locally on Android without servers. Battery optimization may delay exact delivery on some phones.
             </Text>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              {permStatus !== 'granted' ? (
-                <NeoButton
-                  label="Allow"
-                  variant="blue"
-                  compact
-                  style={{ flex: 1 }}
-                  onPress={async () => {
+            <View style={[styles.divider, { backgroundColor: theme.bgDot }]} />
+            <View style={[styles.switchRow, { marginBottom: 10 }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.label, { color: theme.ink }]}>Daily positive notes (3×/day)</Text>
+                <Text style={[styles.sub, { color: theme.muted }]}>
+                  Warm quotes at 9:00 AM · 2:30 PM · 8:30 PM
+                </Text>
+              </View>
+              <Switch
+                value={settings.dailyQuotesEnabled}
+                onValueChange={async (v) => {
+                  if (v && permStatus !== 'granted') {
                     const ok = await requestNotificationPermission();
                     setPermStatus(ok ? 'granted' : 'denied');
-                  }}
-                />
-              ) : null}
-              <NeoButton
-                label="Open Android settings"
-                icon="open-outline"
-                compact
-                style={{ flex: 1 }}
-                onPress={() => Linking.openSettings().catch(() => {})}
+                    if (!ok) {
+                      showToast('Allow notifications first in Android settings', 'warn');
+                      return;
+                    }
+                  }
+                  await saveSettings({ dailyQuotesEnabled: v });
+                  showToast(
+                    v ? 'Daily positive notes scheduled (3×/day)' : 'Daily positive notes paused',
+                    v ? 'success' : 'info'
+                  );
+                }}
+                trackColor={{ false: theme.surface2, true: theme.mint }}
+                thumbColor={theme.ink}
               />
+            </View>
+            <View style={{ gap: 8 }}>
+              <NeoButton
+                label="Send cute test notification"
+                icon="notifications-outline"
+                variant="yellow"
+                compact
+                onPress={async () => {
+                  const ok = await sendTestNotification(settings.profileName);
+                  if (ok) {
+                    setPermStatus('granted');
+                    showToast('Cute reminder sent! Check notification bar', 'success');
+                  } else {
+                    setPermStatus('denied');
+                    showToast('Allow notifications first in Android settings', 'warn');
+                  }
+                }}
+              />
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {permStatus !== 'granted' ? (
+                  <NeoButton
+                    label="Allow"
+                    variant="blue"
+                    compact
+                    style={{ flex: 1 }}
+                    onPress={async () => {
+                      const ok = await requestNotificationPermission();
+                      setPermStatus(ok ? 'granted' : 'denied');
+                    }}
+                  />
+                ) : null}
+                <NeoButton
+                  label="Open Android settings"
+                  icon="open-outline"
+                  compact
+                  style={{ flex: 1 }}
+                  onPress={() => Linking.openSettings().catch(() => {})}
+                />
+              </View>
             </View>
           </NeoCard>
         </AnimatedSection>

@@ -14,6 +14,7 @@ import {
   evaluateLimit,
   generateOfflineInsights,
 } from '../src/utils/calculations';
+import { getActiveFestival, getNextFestival } from '../src/theme/festivals';
 import type { BudgetSettings, Transaction } from '../src/types/models';
 
 function makeTx(overrides: Partial<Transaction>): Transaction {
@@ -142,5 +143,18 @@ describe('Budget limits & monthly analytics', () => {
 
     const insights = generateOfflineInsights(cur, prev, (p) => formatPaise(p));
     assert.ok(insights.some((i) => i.text.includes('Food is your largest expense category')));
+  });
+});
+
+describe('Auto festival themes', () => {
+  it('activates Christmas, transitions to New Year, then returns to normal automatically', () => {
+    assert.equal(getActiveFestival('2026-12-29')?.id, 'christmas');
+    assert.equal(getActiveFestival('2026-12-30')?.id, 'christmas');
+    assert.equal(getActiveFestival('2026-12-31')?.id, 'new_year');
+    assert.equal(getActiveFestival('2027-01-02')?.id, 'new_year');
+    assert.equal(getActiveFestival('2027-01-04'), null);
+    assert.equal(getNextFestival('2026-12-29').id, 'new_year');
+    assert.equal(getNextFestival('2027-01-04').id, 'sankranti');
+    assert.equal(getActiveFestival('2026-11-08')?.id, 'diwali');
   });
 });

@@ -45,13 +45,36 @@ async function initDatabase(): Promise<SQLite.SQLiteDatabase> {
       // Default app settings row (INR / ₹, light theme)
       await db.runAsync(
         `INSERT OR IGNORE INTO app_settings
-         (id, currency_code, currency_symbol, theme_mode, has_seen_intro, notifications_prompted, reduced_motion, updated_at)
-         VALUES (1, 'INR', '₹', 'light', 0, 0, 0, ?);`,
+         (id, currency_code, currency_symbol, theme_mode, has_seen_intro, notifications_prompted, reduced_motion, profile_name, profile_bio, profile_avatar, daily_quotes_enabled, festival_theme_enabled, updated_at)
+         VALUES (1, 'INR', '₹', 'light', 0, 0, 0, '', '', 'classic', 1, 1, ?);`,
         [now]
       );
     });
   } else if (meta.version < SCHEMA_VERSION) {
-    // Future schema migrations go here safely without dropping user data.
+    // Non-destructive v2/v3/v4 migrations: add optional local profile, daily quotes, and festival theme columns.
+    const cols = await db.getAllAsync<{ name: string }>('PRAGMA table_info(app_settings);');
+    const names = new Set(cols.map((c) => c.name));
+    if (meta.version < 2) {
+      if (!names.has('profile_name')) {
+        await db.execAsync("ALTER TABLE app_settings ADD COLUMN profile_name TEXT NOT NULL DEFAULT '';");
+      }
+      if (!names.has('profile_bio')) {
+        await db.execAsync("ALTER TABLE app_settings ADD COLUMN profile_bio TEXT NOT NULL DEFAULT '';");
+      }
+      if (!names.has('profile_avatar')) {
+        await db.execAsync("ALTER TABLE app_settings ADD COLUMN profile_avatar TEXT NOT NULL DEFAULT 'classic';");
+      }
+    }
+    if (meta.version < 3) {
+      if (!names.has('daily_quotes_enabled')) {
+        await db.execAsync('ALTER TABLE app_settings ADD COLUMN daily_quotes_enabled INTEGER NOT NULL DEFAULT 1;');
+      }
+    }
+    if (meta.version < 4) {
+      if (!names.has('festival_theme_enabled')) {
+        await db.execAsync('ALTER TABLE app_settings ADD COLUMN festival_theme_enabled INTEGER NOT NULL DEFAULT 1;');
+      }
+    }
     await db.runAsync('UPDATE schema_meta SET version = ?, updated_at = ? WHERE id = 1;', [SCHEMA_VERSION, now]);
   }
 

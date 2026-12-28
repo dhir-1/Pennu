@@ -1,7 +1,7 @@
 // Versioned local SQLite schema and default category definitions for Pennu.
 // Strictly NO fake sample transactions — only default categories, settings, and budget row.
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 4;
 
 export interface DefaultCategorySeed {
   id: string;
@@ -171,6 +171,11 @@ CREATE TABLE IF NOT EXISTS app_settings (
   has_seen_intro INTEGER NOT NULL DEFAULT 0,
   notifications_prompted INTEGER NOT NULL DEFAULT 0,
   reduced_motion INTEGER NOT NULL DEFAULT 0,
+  profile_name TEXT NOT NULL DEFAULT '',
+  profile_bio TEXT NOT NULL DEFAULT '',
+  profile_avatar TEXT NOT NULL DEFAULT 'classic',
+  daily_quotes_enabled INTEGER NOT NULL DEFAULT 1,
+  festival_theme_enabled INTEGER NOT NULL DEFAULT 1,
   updated_at TEXT NOT NULL
 );
 `;

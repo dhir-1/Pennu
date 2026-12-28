@@ -32,10 +32,10 @@ import {
 } from '../../utils/dates';
 import { BORDER, RADIUS } from '../../theme/tokens';
 
-const PENNU_APP_ICON = require('../../../assets/icon.png');
+const PENNU_APP_ICON = require('../../../assets/pennu-profile-pic.png');
 
 export default function HomeScreen() {
-  const { theme } = useTheme();
+  const { theme, activeFestival } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { trigger } = useMascot();
@@ -112,6 +112,21 @@ export default function HomeScreen() {
             />
           </View>
           <Text style={[styles.brand, { color: theme.ink }]}>Pennu</Text>
+          {activeFestival ? (
+            <Pressable
+              onPress={() => {
+                Haptics.selectionAsync().catch(() => {});
+                trigger('celebrate', activeFestival.greeting);
+              }}
+              hitSlop={6}
+            >
+              <BadgePill
+                label={`${activeFestival.emoji} ${activeFestival.name}`}
+                color={theme.orange}
+                textColor="#FFFFFF"
+              />
+            </Pressable>
+          ) : null}
         </View>
         <View style={styles.monthRow}>
           <Pressable
