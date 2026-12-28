@@ -198,10 +198,12 @@ export function BadgePill({
   label,
   color,
   textColor,
+  style,
 }: {
   label: string;
   color?: string;
   textColor?: string;
+  style?: StyleProp<ViewStyle>;
 }) {
   const { theme } = useTheme();
   const bg = color ?? theme.surface2;
@@ -211,6 +213,7 @@ export function BadgePill({
       style={[
         styles.pill,
         { backgroundColor: bg, borderColor: theme.border, borderRadius: RADIUS.badge },
+        style,
       ]}
     >
       <Text style={[styles.pillText, { color: fg }]} numberOfLines={1}>
@@ -514,14 +517,19 @@ const styles = StyleSheet.create({
   },
   pill: {
     borderWidth: BORDER.thin,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    alignSelf: 'flex-start',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
   },
   pillText: {
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.2,
+    lineHeight: 13,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
   track: {
     width: '100%',

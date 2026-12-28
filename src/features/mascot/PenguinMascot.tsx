@@ -18,6 +18,7 @@ import {
 } from './mascotState';
 import { useTheme } from '../../theme/ThemeContext';
 import { BORDER, RADIUS } from '../../theme/tokens';
+import { FestivalMascotAccessory } from '../../components/FestivalDecor';
 
 // Razor-sharp 6x nearest-neighbor per-state sheets (24 frames arranged 6x4, 216x216 px cells = 1:1 on 3x / 480dpi Android!).
 // Each state PNG is 1296x864 px (well under GPU texture limits, ~11 KB each) — zero bilinear blur!
@@ -50,7 +51,7 @@ export function PenguinMascot({
   onPress,
   reducedMotionPref = false,
 }: PenguinMascotProps) {
-  const { theme } = useTheme();
+  const { theme, activeFestival } = useTheme();
   const { reaction, trigger } = useMascot();
   const [frameIdx, setFrameIdx] = useState(0);
   const [osReduced, setOsReduced] = useState(false);
@@ -225,24 +226,27 @@ export function PenguinMascot({
         accessibilityLabel="Pennu penguin companion. Tap to greet."
         hitSlop={8}
       >
-        <Animated.View style={[{ width: size, height: size, overflow: 'hidden' }, pressStyle]}>
-          <Image
-            source={STATE_SHEETS[reaction.state]}
-            resizeMode="stretch"
-            resizeMethod="scale"
-            fadeDuration={0}
-            style={{
-              width: sheetW,
-              height: sheetH,
-              position: 'absolute',
-              left: 0,
-              top: 0,
-              transform: [
-                { translateX: -col * size },
-                { translateY: -row * size },
-              ],
-            }}
-          />
+        <Animated.View style={[{ width: size, height: size, overflow: 'visible' }, pressStyle]}>
+          <View style={{ width: size, height: size, overflow: 'hidden' }}>
+            <Image
+              source={STATE_SHEETS[reaction.state]}
+              resizeMode="stretch"
+              resizeMethod="scale"
+              fadeDuration={0}
+              style={{
+                width: sheetW,
+                height: sheetH,
+                position: 'absolute',
+                left: 0,
+                top: 0,
+                transform: [
+                  { translateX: -col * size },
+                  { translateY: -row * size },
+                ],
+              }}
+            />
+          </View>
+          {activeFestival ? <FestivalMascotAccessory festivalId={activeFestival.id} /> : null}
         </Animated.View>
       </Pressable>
     </View>

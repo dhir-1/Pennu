@@ -138,7 +138,7 @@ export default function ProfileScreen() {
                 <Text style={[styles.displayBio, { color: theme.muted }]} numberOfLines={2}>
                   {bio.trim() || 'Keeping money calm & daily plans tidy.'}
                 </Text>
-                <BadgePill label="100% Offline · No Login" color={theme.mint} />
+                <BadgePill label="100% Offline · No Login" color={theme.mint} style={{ alignSelf: 'flex-start' }} />
               </View>
             </View>
           </NeoCard>

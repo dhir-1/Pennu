@@ -31,6 +31,11 @@ import {
   toMonthKey,
 } from '../../utils/dates';
 import { BORDER, RADIUS } from '../../theme/tokens';
+import {
+  FestivalBackdropParticles,
+  FestivalGarland,
+  FestivalGreetingBanner,
+} from '../../components/FestivalDecor';
 
 const PENNU_APP_ICON = require('../../../assets/pennu-profile-pic.png');
 
@@ -90,17 +95,22 @@ export default function HomeScreen() {
   const hasAnyTx = transactions.length > 0;
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: theme.bg }}
-      contentContainerStyle={{
-        paddingTop: insets.top + 10,
-        paddingHorizontal: 14,
-        paddingBottom: 28,
-        gap: 11,
-      }}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Top App Header */}
+    <View style={{ flex: 1, backgroundColor: theme.bg }}>
+      <FestivalBackdropParticles reducedMotion={settings.reducedMotion} />
+      <ScrollView
+        style={{ flex: 1, backgroundColor: 'transparent' }}
+        contentContainerStyle={{
+          paddingTop: insets.top + 10,
+          paddingHorizontal: 14,
+          paddingBottom: 28,
+          gap: 11,
+        }}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Festive twinkling garland (only visible during active festivals!) */}
+        <FestivalGarland reducedMotion={settings.reducedMotion} />
+
+        {/* Top App Header */}
       <View style={styles.header}>
         <View style={styles.brandGroup}>
           <View style={styles.brandIconWrap}>
@@ -112,21 +122,6 @@ export default function HomeScreen() {
             />
           </View>
           <Text style={[styles.brand, { color: theme.ink }]}>Pennu</Text>
-          {activeFestival ? (
-            <Pressable
-              onPress={() => {
-                Haptics.selectionAsync().catch(() => {});
-                trigger('celebrate', activeFestival.greeting);
-              }}
-              hitSlop={6}
-            >
-              <BadgePill
-                label={`${activeFestival.emoji} ${activeFestival.name}`}
-                color={theme.orange}
-                textColor="#FFFFFF"
-              />
-            </Pressable>
-          ) : null}
         </View>
         <View style={styles.monthRow}>
           <Pressable
@@ -147,8 +142,22 @@ export default function HomeScreen() {
         </View>
       </View>
 
+      {/* Festive Greeting Banner (only visible during active festivals) */}
+      {activeFestival ? (
+        <AnimatedSection index={0}>
+          <Pressable
+            onPress={() => {
+              Haptics.selectionAsync().catch(() => {});
+              trigger('celebrate', activeFestival.greeting);
+            }}
+          >
+            <FestivalGreetingBanner />
+          </Pressable>
+        </AnimatedSection>
+      ) : null}
+
       {/* Hero Balance Card with BORDERLESS 72x72 Calm-Alive Penguin Perched on Top-Right Edge! */}
-      <AnimatedSection index={0} style={{ marginTop: 44 }}>
+      <AnimatedSection index={0} style={{ marginTop: 34 }}>
         <View style={styles.heroAnchor}>
           <View style={styles.penguinPerch}>
             <PenguinMascot size={72} reducedMotionPref={settings.reducedMotion} />
@@ -416,7 +425,8 @@ export default function HomeScreen() {
           )}
         </NeoCard>
       </AnimatedSection>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
@@ -454,6 +464,7 @@ const styles = StyleSheet.create({
     fontSize: 23,
     fontWeight: '900',
     letterSpacing: -0.5,
+    includeFontPadding: false,
   },
   monthRow: {
     flexDirection: 'row',
@@ -473,6 +484,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     minWidth: 74,
     textAlign: 'center',
+    includeFontPadding: false,
   },
   heroAnchor: {
     position: 'relative',
@@ -485,7 +497,7 @@ const styles = StyleSheet.create({
   },
   heroContent: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
   },

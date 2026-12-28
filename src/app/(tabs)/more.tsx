@@ -209,10 +209,15 @@ const styles = StyleSheet.create({
     borderWidth: BORDER.thin,
     borderRadius: RADIUS.badge,
     paddingHorizontal: 7,
-    paddingVertical: 2,
+    paddingVertical: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 26,
   },
   countTxt: {
     fontSize: 11,
     fontWeight: '800',
+    lineHeight: 13,
+    includeFontPadding: false,
   },
 });
