@@ -151,7 +151,7 @@ export default function HomeScreen() {
               trigger('celebrate', activeFestival.greeting);
             }}
           >
-            <FestivalGreetingBanner />
+            <FestivalGreetingBanner reducedMotion={settings.reducedMotion} />
           </Pressable>
         </AnimatedSection>
       ) : null}

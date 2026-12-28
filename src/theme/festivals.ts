@@ -14,13 +14,14 @@ export interface FestivalInfo {
   name: string;
   emoji: string;
   greeting: string;
-  /** Inclusive YYYY-MM-DD start and end dates for the resolved year */
   startDate: string;
   endDate: string;
   lightOverrides: Partial<ThemePalette>;
   darkOverrides: Partial<ThemePalette>;
-  /** Tiny accent dots shown subtly in the Home top banner */
   particleColors: string[];
+  bannerBg: string;
+  bannerTitleColor: string;
+  bannerSubColor: string;
 }
 
 interface FestivalRule {
@@ -31,13 +32,16 @@ interface FestivalRule {
   lightOverrides: Partial<ThemePalette>;
   darkOverrides: Partial<ThemePalette>;
   particleColors: string[];
+  bannerBg: string;
+  bannerTitleColor: string;
+  bannerSubColor: string;
   getWindow: (year: number) => Array<{ start: string; end: string }>;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const ymd = (y: number, m: number, d: number) => `${y}-${pad(m)}-${pad(d)}`;
 
-// Movable lunar festival windows (precomputed offline, no server needed)
+// Movable lunar festival windows (precomputed offline, zero network)
 const HOLI_DATES: Record<number, [number, number]> = {
   2025: [3, 14],
   2026: [3, 4],
@@ -71,15 +75,18 @@ export const FESTIVAL_RULES: FestivalRule[] = [
     name: 'Christmas',
     emoji: '🎄',
     greeting: 'Merry Christmas! Warm & cozy vibes.',
+    bannerBg: '#2B5B3F',
+    bannerTitleColor: '#FFFDF7',
+    bannerSubColor: '#DCECE0',
     lightOverrides: {
       bg: '#F4EFE9',
       bgDot: '#DFD2C8',
       surface: '#FFFCF9',
       surface2: '#ECE3DB',
       yellow: '#E8C56E',
-      orange: '#C95A4B', // festive berry red
-      mint: '#7FB08B',   // cozy pine green
-      blue: '#B9D3E6',   // winter frost blue
+      orange: '#C94A3E', // berry red
+      mint: '#6EA37B',   // pine green
+      blue: '#B9D3E6',   // winter frost
       danger: '#B84237',
       positive: '#276B42',
     },
@@ -93,7 +100,7 @@ export const FESTIVAL_RULES: FestivalRule[] = [
       mint: '#7CB08A',
       blue: '#8FB5D1',
     },
-    particleColors: ['#FFFFFF', '#C95A4B', '#7FB08B', '#E8C56E'],
+    particleColors: ['#FFFFFF', '#C94A3E', '#6EA37B', '#E8C56E'],
     getWindow: (y) => [{ start: ymd(y, 12, 15), end: ymd(y, 12, 30) }],
   },
   {
@@ -101,24 +108,32 @@ export const FESTIVAL_RULES: FestivalRule[] = [
     name: 'New Year',
     emoji: '✨',
     greeting: 'Happy New Year! Fresh page ahead.',
+    bannerBg: '#1E2746',
+    bannerTitleColor: '#F7D86A',
+    bannerSubColor: '#CBD5F0',
     lightOverrides: {
-      bg: '#F4F2EA',
-      bgDot: '#DED9C5',
-      yellow: '#F2CE5B',
-      orange: '#E89B4E',
-      mint: '#A6D1C2',
-      blue: '#8FB3DE',
+      bg: '#F2F4F8',
+      bgDot: '#D6DCEB',
+      surface: '#FFFFFF',
+      surface2: '#E7ECF5',
+      yellow: '#F2C94C', // champagne gold
+      orange: '#5B7FD9', // royal midnight accent
+      mint: '#7FC7C2',   // cool mint fizz
+      blue: '#9BB9F2',   // frost starlight
+      danger: '#C95A5A',
+      positive: '#25706B',
     },
     darkOverrides: {
-      bg: '#151822',
-      bgDot: '#24293A',
-      surface: '#1E2230',
-      surface2: '#272C3D',
-      yellow: '#F0CC59',
-      blue: '#8EB4E0',
+      bg: '#111524',
+      bgDot: '#212842',
+      surface: '#192036',
+      surface2: '#232B47',
+      yellow: '#F7D86A',
+      orange: '#7A9BF2',
+      mint: '#7FC7C2',
+      blue: '#9BB9F2',
     },
-    particleColors: ['#F2CE5B', '#8FB3DE', '#A6D1C2', '#FFFFFF'],
-    // Dec 31 of y through Jan 3 of y+1
+    particleColors: ['#F2C94C', '#7EA8F8', '#FFFFFF', '#7FC7C2'],
     getWindow: (y) => [
       { start: ymd(y, 12, 31), end: ymd(y + 1, 1, 3) },
       { start: ymd(y - 1, 12, 31), end: ymd(y, 1, 3) },
@@ -128,69 +143,100 @@ export const FESTIVAL_RULES: FestivalRule[] = [
     id: 'sankranti',
     name: 'Makar Sankranti',
     emoji: '🪁',
-    greeting: 'Happy Sankranti! Sunny skies ahead.',
+    greeting: 'Happy Sankranti! Clear sunny skies ahead.',
+    bannerBg: '#2B7BB9',
+    bannerTitleColor: '#FFFDF7',
+    bannerSubColor: '#DDF0FC',
     lightOverrides: {
-      bg: '#F7F2E4',
-      bgDot: '#E3D7B8',
-      yellow: '#F7CF52',
-      orange: '#F2913D',
-      blue: '#8CC0EA',
-      mint: '#A8D6B5',
+      bg: '#EEF6FC',
+      bgDot: '#CDE2F2',
+      surface: '#FFFDF8',
+      surface2: '#E2EFF8',
+      yellow: '#F7CF45', // bright sunshine
+      orange: '#F28E2C', // kite saffron
+      mint: '#74C7B8',   // breeze aqua
+      blue: '#7BBCEB',   // open sky
+      danger: '#D95D4D',
+      positive: '#257A6D',
     },
     darkOverrides: {
-      bg: '#191914',
-      bgDot: '#2A281E',
-      yellow: '#F0C84D',
-      orange: '#E88B38',
-      blue: '#82B6E0',
+      bg: '#121B24',
+      bgDot: '#20303E',
+      surface: '#1A2734',
+      surface2: '#233344',
+      yellow: '#F7CF45',
+      orange: '#F28E2C',
+      mint: '#74C7B8',
+      blue: '#7BBCEB',
     },
-    particleColors: ['#F7CF52', '#8CC0EA', '#F2913D'],
+    particleColors: ['#F7CF45', '#F28E2C', '#E8635A', '#7BBCEB'],
     getWindow: (y) => [{ start: ymd(y, 1, 12), end: ymd(y, 1, 16) }],
   },
   {
     id: 'republic',
     name: 'Republic Day',
     emoji: '🇮🇳',
-    greeting: 'Happy Republic Day!',
+    greeting: 'Happy Republic Day! Proud & calm.',
+    bannerBg: '#FFFDF7',
+    bannerTitleColor: '#1F3B82',
+    bannerSubColor: '#4F5666',
     lightOverrides: {
-      bg: '#F6F3EC',
+      bg: '#F7F5F0',
       bgDot: '#DFD9CB',
-      orange: '#EB8F3E',
-      mint: '#7DB88E',
-      blue: '#89A8D8',
-      yellow: '#F0D270',
+      surface: '#FFFFFF',
+      surface2: '#EEEAE0',
+      yellow: '#1F3B82', // Ashoka navy (handled cleanly with light ink below!)
+      orange: '#E67E22', // saffron
+      mint: '#2E854A',   // India green
+      blue: '#8BA6D9',   // sky navy tint
+      danger: '#C94E40',
+      positive: '#1E6B38',
+      accentInk: '#171717',
     },
     darkOverrides: {
-      bg: '#18191B',
-      bgDot: '#272A2E',
-      orange: '#E58A3A',
-      mint: '#78B088',
-      blue: '#85A4D4',
+      bg: '#151820',
+      bgDot: '#242936',
+      surface: '#1E222E',
+      surface2: '#282D3B',
+      yellow: '#E8C56E',
+      orange: '#ED8E39',
+      mint: '#4FA86C',
+      blue: '#7C9CE0',
     },
-    particleColors: ['#EB8F3E', '#FFFFFF', '#7DB88E'],
+    particleColors: ['#E67E22', '#FFFFFF', '#2E854A', '#1F3B82'],
     getWindow: (y) => [{ start: ymd(y, 1, 24), end: ymd(y, 1, 27) }],
   },
   {
     id: 'holi',
     name: 'Holi',
     emoji: '🎨',
-    greeting: 'Happy Holi! Colorful days ahead.',
+    greeting: 'Happy Holi! Splash of joyful color.',
+    bannerBg: '#C94B8C',
+    bannerTitleColor: '#FFFDF7',
+    bannerSubColor: '#FFE5F2',
     lightOverrides: {
-      bg: '#F8F2F4',
-      bgDot: '#E6D6DD',
-      yellow: '#F7D252',
-      orange: '#EE7F8C',
-      mint: '#8CD4B5',
-      blue: '#98C1EC',
+      bg: '#FBF3F8',
+      bgDot: '#EDD4E4',
+      surface: '#FFFFFF',
+      surface2: '#F3E4EE',
+      yellow: '#F7CA44', // marigold yellow
+      orange: '#E96A98', // gulal pink
+      mint: '#4FC4AE',   // aqua teal
+      blue: '#7BB6F0',   // vibrant sky
+      danger: '#D44A64',
+      positive: '#1E826F',
     },
     darkOverrides: {
-      bg: '#1B161A',
-      bgDot: '#2D242B',
-      orange: '#E67B88',
-      mint: '#84C9AB',
-      blue: '#90B9E4',
+      bg: '#1F151E',
+      bgDot: '#332231',
+      surface: '#2A1D28',
+      surface2: '#362634',
+      yellow: '#F7CA44',
+      orange: '#EE78A4',
+      mint: '#5ECDB8',
+      blue: '#84BCF2',
     },
-    particleColors: ['#EE7F8C', '#F7D252', '#8CD4B5', '#98C1EC'],
+    particleColors: ['#E96A98', '#F7CA44', '#4FC4AE', '#7BB6F0', '#9B72CF'],
     getWindow: (y) => {
       const [m, d] = HOLI_DATES[y] ?? [3, 14];
       return [offsetWindow(y, m, d, 2, 2)];
@@ -201,48 +247,65 @@ export const FESTIVAL_RULES: FestivalRule[] = [
     name: 'Independence Day',
     emoji: '🇮🇳',
     greeting: 'Happy Independence Day!',
+    bannerBg: '#1D6B3B',
+    bannerTitleColor: '#FFFDF7',
+    bannerSubColor: '#DDF2E4',
     lightOverrides: {
-      bg: '#F6F3EC',
-      bgDot: '#DFD9CB',
-      orange: '#EB8F3E',
-      mint: '#7DB88E',
-      blue: '#89A8D8',
-      yellow: '#F0D270',
+      bg: '#F4F7F3',
+      bgDot: '#D2E0D0',
+      surface: '#FFFFFF',
+      surface2: '#E5EDE3',
+      yellow: '#E89B42', // warm saffron-gold
+      orange: '#E67E22', // saffron
+      mint: '#66B27E',   // crisp green
+      blue: '#7FA1D9',   // navy sky
+      danger: '#C94E40',
+      positive: '#1D6B3B',
     },
     darkOverrides: {
-      bg: '#18191B',
-      bgDot: '#272A2E',
-      orange: '#E58A3A',
-      mint: '#78B088',
-      blue: '#85A4D4',
+      bg: '#141B16',
+      bgDot: '#233027',
+      surface: '#1C261F',
+      surface2: '#26332A',
+      yellow: '#F0B65B',
+      orange: '#E68C35',
+      mint: '#70BA86',
+      blue: '#84A4D8',
     },
-    particleColors: ['#EB8F3E', '#FFFFFF', '#7DB88E'],
+    particleColors: ['#E67E22', '#FFFFFF', '#2E854A'],
     getWindow: (y) => [{ start: ymd(y, 8, 13), end: ymd(y, 8, 16) }],
   },
   {
     id: 'diwali',
     name: 'Diwali',
     emoji: '🪔',
-    greeting: 'Happy Diwali! Bright & calm days.',
+    greeting: 'Happy Diwali! Bright, warm & joyful.',
+    bannerBg: '#3B204A',
+    bannerTitleColor: '#FFD65A',
+    bannerSubColor: '#EBDCF5',
     lightOverrides: {
-      bg: '#F7EFE3',
-      bgDot: '#E3D3BA',
-      surface: '#FFFBF2',
-      yellow: '#F7C948',
-      orange: '#E87F3A',
-      mint: '#B8C99A',
-      blue: '#B9AEDD',
+      bg: '#F8EFE3',
+      bgDot: '#E8D3B8',
+      surface: '#FFFBF3',
+      surface2: '#F2E4D1',
+      yellow: '#F7C948', // glowing diya gold
+      orange: '#E06E3B', // terracotta marigold
+      mint: '#B89BD4',   // festive lavender-plum
+      blue: '#E3B06B',   // warm brass
+      danger: '#C4454B',
+      positive: '#6B4882',
     },
     darkOverrides: {
-      bg: '#1A151B',
-      bgDot: '#2D242E',
-      surface: '#241E26',
-      surface2: '#302733',
-      yellow: '#F2C544',
-      orange: '#E07A38',
-      blue: '#B4A8DB',
+      bg: '#1B1122',
+      bgDot: '#2F1D3B',
+      surface: '#261830',
+      surface2: '#332040',
+      yellow: '#FFD65A',
+      orange: '#EB7D47',
+      mint: '#B89BD4',
+      blue: '#E3B06B',
     },
-    particleColors: ['#F7C948', '#E87F3A', '#FFF2B2'],
+    particleColors: ['#FFD65A', '#F2992E', '#E96A98', '#FFF2B2'],
     getWindow: (y) => {
       const [m, d] = DIWALI_DATES[y] ?? [11, 1];
       return [offsetWindow(y, m, d, 3, 3)];
@@ -250,23 +313,30 @@ export const FESTIVAL_RULES: FestivalRule[] = [
   },
 ];
 
+function toInfo(rule: FestivalRule, start: string, end: string): FestivalInfo {
+  return {
+    id: rule.id,
+    name: rule.name,
+    emoji: rule.emoji,
+    greeting: rule.greeting,
+    startDate: start,
+    endDate: end,
+    lightOverrides: rule.lightOverrides,
+    darkOverrides: rule.darkOverrides,
+    particleColors: rule.particleColors,
+    bannerBg: rule.bannerBg,
+    bannerTitleColor: rule.bannerTitleColor,
+    bannerSubColor: rule.bannerSubColor,
+  };
+}
+
 /** Returns the active festival for a local YYYY-MM-DD date string, or null if none is active. */
 export function getActiveFestival(dateStr: string): FestivalInfo | null {
   const year = Number(dateStr.slice(0, 4)) || new Date().getFullYear();
   for (const rule of FESTIVAL_RULES) {
     for (const w of rule.getWindow(year)) {
       if (dateStr >= w.start && dateStr <= w.end) {
-        return {
-          id: rule.id,
-          name: rule.name,
-          emoji: rule.emoji,
-          greeting: rule.greeting,
-          startDate: w.start,
-          endDate: w.end,
-          lightOverrides: rule.lightOverrides,
-          darkOverrides: rule.darkOverrides,
-          particleColors: rule.particleColors,
-        };
+        return toInfo(rule, w.start, w.end);
       }
     }
   }
@@ -280,25 +350,12 @@ export function getNextFestival(dateStr: string): FestivalInfo {
   for (const y of [year, year + 1]) {
     for (const rule of FESTIVAL_RULES) {
       for (const w of rule.getWindow(y)) {
-        if (w.start > dateStr) {
-          if (!best || w.start < best.startDate) {
-            best = {
-              id: rule.id,
-              name: rule.name,
-              emoji: rule.emoji,
-              greeting: rule.greeting,
-              startDate: w.start,
-              endDate: w.end,
-              lightOverrides: rule.lightOverrides,
-              darkOverrides: rule.darkOverrides,
-              particleColors: rule.particleColors,
-            };
-          }
+        if (w.start > dateStr && (!best || w.start < best.startDate)) {
+          best = toInfo(rule, w.start, w.end);
         }
       }
     }
   }
-  // Safe fallback (New Year is always defined for year+1)
   return best ?? getActiveFestival(ymd(year + 1, 1, 1))!;
 }
 

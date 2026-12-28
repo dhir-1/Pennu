@@ -246,7 +246,9 @@ export function PenguinMascot({
               }}
             />
           </View>
-          {activeFestival ? <FestivalMascotAccessory festivalId={activeFestival.id} /> : null}
+          {activeFestival ? (
+            <FestivalMascotAccessory festivalId={activeFestival.id} reducedMotion={reduceMotion} />
+          ) : null}
         </Animated.View>
       </Pressable>
     </View>
