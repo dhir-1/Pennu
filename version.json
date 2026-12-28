@@ -1,0 +1,6 @@
+{
+  "version": "1.0.0",
+  "versionCode": 1,
+  "apkUrl": "https://github.com/dhir-1/Pennu/releases/latest/download/Pennu-v1.0.0.apk",
+  "notes": "Initial release of Pennu with fixed tab navigation, randomized mascot tap reactions, and polished header icon."
+}
